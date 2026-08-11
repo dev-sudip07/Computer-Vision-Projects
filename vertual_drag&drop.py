@@ -93,3 +93,57 @@ class handDitector():
         return fingers
     
 # --------------------Drag & Drop Class-------------------
+class dragAndDropRectangle():
+    def __init__(self, posCenter, size=[200,200]):
+        self.poscenter = posCenter
+        self.size = size
+    def update(self, cursor):
+        cx,cy  = self.poscenter
+        w,h = self.size
+
+        if cx - w // 2 < cursor[0] <cx + w and cy - h // 2 < cursor[1] < cy + h // 2:
+            self.poscenter = cursor
+
+#-------------------- Main Program ---------------------
+
+def main():
+    cap = cv2.VideoCapture(2, cv2.CAP_DSHOW)
+    cap.set(3,1280)
+    cap.set(4,720)
+    dectector = handDitector(detectionCon = 0.8)
+    color = (255,0,255)    #rgb color
+    rectlist = []
+    for x in range(2):
+        rectlist.append(dragAndDropRectangle([x * 250 + 150, 150]))
+
+        ptime = 0
+
+        while True:
+            success, img = cap.read()
+            img = cv2.flip(img,1)
+            img = dectector.findHands(img)
+            lmlist,_ = dectector.findPosition(img)
+
+            if len(lmlist)!=0:
+                length,_,_ = dectector.findDistance(8,12,img,draw=False)
+                if length < 40:
+                    cursor = lmlist[8][1:] #index finger tip
+                    for rect in rectlist:
+                        rect.update(cursor)
+
+            imgNew = np.zeros_like(img,mp.unit8)
+            for rect in rectlist:
+                cx,cy = rect.posCenter
+                w,h = rect.size
+                cv2.rectangle(imgNew,(cx - w // 2, cy - h // 2),(cx + w // 2), color,cv2.FILLED)
+                cvzone.cornerRect(imgNew,(cx-w // 2, cy-h // 2,w,h), 20,rt=0)
+            out = img.copy()
+            alpha = 0.1
+            mask = imgNew.astype(bool)
+            out[mask] = cv2.addWeighted(img, alpha,imgNew,1-alpha)[mask]
+
+            cv2.imShow("Image",out)
+            cv2.waitKey(1)
+
+if __name__ == "__main__":
+    main()
