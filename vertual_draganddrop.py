@@ -94,7 +94,7 @@ class handDitector():
     
 # --------------------Drag & Drop Class-------------------
 class dragAndDropRectangle():
-    def __init__(self, posCenter, size=[200,200]):
+    def __init__(self, posCenter, size=[150,150]):
         self.posCenter = posCenter
         self.size = size
     def update(self, cursor):
@@ -113,8 +113,8 @@ def main():
     dectector = handDitector(ditectionCon = 0.8)
     color = (255,0,255)    #rgb color
     rectlist = []
-    for x in range(2):
-        rectlist.append(dragAndDropRectangle([x * 250 + 150, 150]))
+    for x in range(5):
+        rectlist.append(dragAndDropRectangle([x * 220 + 150, 150]))
 
     ptime = 0
 
